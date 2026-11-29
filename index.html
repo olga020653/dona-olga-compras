@@ -245,10 +245,27 @@ function money(n){return '$' + Number(n).toFixed(2)}
 function save(){localStorage.setItem('do_products', JSON.stringify(products));render()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
-  document.getElementById('products').innerHTML = products.map(p =>
-    `<article class="card"><img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none'"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.description||'')}</div><p class="price">${money(p.price)}</p><button onclick="addCart('${esc(p.id)}')">Añadir al carrito</button></article>`
-  ).join('');
-  drawCart(); drawAdmin();
+  const groups = [...new Set(products.map(p => p.category || 'Otros'))];
+
+  document.getElementById('products').innerHTML = groups.map(category => `
+    <section class="category-section">
+      <h2 class="category-title">${esc(category)}</h2>
+      <div class="category-products">
+        ${products.filter(p => (p.category || 'Otros') === category).map(p => `
+          <article class="card">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none'">
+            <h3>${esc(p.name)}</h3>
+            <div class="muted">${esc(p.description || '')}</div>
+            <p class="price">${money(p.price)}</p>
+            <button onclick="addCart('${esc(p.id)}')">Añadir al carrito</button>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
+
+  drawCart();
+  drawAdmin();
 }
 function addCart(id){cart[id]=(cart[id]||0)+1;drawCart()}
 function change(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);drawCart()}

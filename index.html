@@ -390,6 +390,7 @@ function drawAdmin(){
   `;
 
   drawCategories();
+updateCategorySelect();
 }
   function getCategories(){
   const saved=JSON.parse(localStorage.getItem('do_categories')||'[]');

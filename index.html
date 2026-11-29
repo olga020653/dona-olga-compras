@@ -573,26 +573,28 @@ function editProduct(id){
   save();
 
   if(confirm('¿También deseas cambiar la fotografía de este producto?')){
-    const fileInput=document.getElementById('newimage');
-    fileInput.value='';
+  const fileInput=document.createElement('input');
+  fileInput.type='file';
+  fileInput.accept='image/*';
 
-    fileInput.onchange=function(){
-      const file=fileInput.files[0];
-      if(!file)return;
+  fileInput.onchange=function(){
+    const file=fileInput.files[0];
+    if(!file)return;
 
-      const reader=new FileReader();
-      reader.onload=function(){
-        p.image=reader.result;
-        save();
-        alert('Producto y fotografía actualizados.');
-      };
-      reader.readAsDataURL(file);
-      fileInput.onchange=null;
+    const reader=new FileReader();
+
+    reader.onload=function(){
+      p.image=reader.result;
+      save();
+      alert('Producto y fotografía actualizados.');
     };
 
-    fileInput.click();
-  }
+    reader.readAsDataURL(file);
+  };
+
+  fileInput.click();
 }
+
 
 function removeProduct(id){
   if(confirm('¿Eliminar este producto del catálogo?')){products=products.filter(p=>p.id!==id);delete cart[id];save()}

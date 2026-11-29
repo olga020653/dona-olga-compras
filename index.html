@@ -58,9 +58,7 @@ header p{
   flex-wrap:wrap;
 }
 .grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:18px;
+  display:block;
   margin:20px 0;
 }
 .card,.panel{
@@ -150,10 +148,55 @@ footer{
   .card img{height:150px}
   header h1{font-size:30px}
 }
+  .category-section{
+  margin:28px 0;
+  padding:18px;
+  background:#FFF9ED;
+  border-radius:18px;
+  border:2px solid #FFC928;
+}
+.category-title{
+  color:#087E8B;
+  font-size:23px;
+  font-weight:800;
+  margin:0 0 16px;
+  padding-bottom:10px;
+  border-bottom:3px solid #FF684A;
+  text-transform:uppercase;
+}
+.category-products{
+  display:flex;
+  gap:16px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px 4px 18px;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+}
+.category-products .card{
+  flex:0 0 220px;
+  min-width:220px;
+  scroll-snap-align:start;
+}
+.category-products::-webkit-scrollbar{
+  height:9px;
+}
+.category-products::-webkit-scrollbar-thumb{
+  background:#087E8B;
+  border-radius:10px;
+}
+.category-products::-webkit-scrollbar-track{
+  background:#FFE8C2;
+  border-radius:10px;
+}
 </style>
 </head>
 <body>
-<header><h1>DOÑA OLGA</h1><p>COMPRAS PARA CUBA</p><div style="margin-top:10px">Compras que acercan corazones</div></header>
+<header>
+  <h1>BIENVENIDO A TIENDA ONLINE DOÑA OLGA</h1>
+  <p>COMPRAS PARA CUBA</p>
+  <div style="margin-top:10px">Compras que acercan corazones</div>
+</header>
 <div class="notice">COMPRA MÍNIMA: $100.00 USD · Entregas únicamente en Yaguajay, Sancti Spíritus</div>
   
 <section class="wrap" id="publicidad">

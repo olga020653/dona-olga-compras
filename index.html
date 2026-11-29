@@ -511,6 +511,9 @@ function renameCategory(oldName){
 }
 
 function removeCategory(name){
+    if(name==='Otros'){
+    return alert('La categoría Otros no se puede eliminar.');
+  }
   if(!confirm('¿Eliminar esta categoría? Sus productos pasarán a Otros.'))return;
 
   products.forEach(p=>{

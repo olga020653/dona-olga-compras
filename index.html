@@ -221,7 +221,16 @@ footer{
         <div class="field"><label for="newname">Nombre</label><input id="newname"></div>
         <div class="field"><label for="newprice">Precio USD</label><input id="newprice" type="number" step=".01"></div>
         <div class="field"><label for="newdesc">Descripción / presentación</label><input id="newdesc"></div>
-        <div class="field"><label for="newcat">Categoría</label><input id="newcat" value="Víveres"></div>
+        <div class="field">
+  <label for="newcat">Categoría</label>
+  <select id="newcat">
+    <option value="Víveres">Víveres</option>
+    <option value="Productos Cárnicos">Productos Cárnicos</option>
+    <option value="Bebidas">Bebidas</option>
+    <option value="Productos de Aseo">Productos de Aseo</option>
+    <option value="Otros">Otros</option>
+  </select>
+        </div>
         <div class="field"><label for="newimage">Fotografía del producto</label><input id="newimage" type="file" accept="image/*"></div>
       </div>
       <button onclick="addProduct()">Agregar producto</button><div id="adminlist"></div>
@@ -356,9 +365,120 @@ function loginAdmin(){
 }
 function toggleAdmin(){document.getElementById('adminarea').classList.toggle('hidden')}
 function drawAdmin(){
-  const el=document.getElementById('adminlist'); if(!el)return;
-  el.innerHTML=products.map(p=>`<div class="adminrow"><span>${esc(p.name)} · ${money(p.price)}</span><button class="secondary" onclick="editProduct('${esc(p.id)}')">Editar</button><button class="danger" onclick="removeProduct('${esc(p.id)}')">Eliminar</button></div>`).join('');
+  const el=document.getElementById('adminlist');
+  if(!el)return;
+
+  el.innerHTML=`
+    <h3>Administración de categorías</h3>
+
+    <div class="adminrow">
+      <input id="newcategory" placeholder="Nombre de la nueva categoría">
+      <button onclick="addCategory()">Agregar categoría</button>
+    </div>
+
+    <div id="categorylist"></div>
+
+    <h3>Administración de productos</h3>
+
+    ${products.map(p=>`
+      <div class="adminrow">
+        <span>${esc(p.name)} · ${money(p.price)} · ${esc(p.category||'Otros')}</span>
+        <button class="secondary" onclick="editProduct('${esc(p.id)}')">Editar</button>
+        <button class="danger" onclick="removeProduct('${esc(p.id)}')">Eliminar</button>
+      </div>
+    `).join('')}
+  `;
+
+  drawCategories();
 }
+  function getCategories(){
+  const saved=JSON.parse(localStorage.getItem('do_categories')||'[]');
+
+  return [...new Set([
+    ...saved,
+    ...products.map(p=>p.category||'Otros')
+  ])];
+  }
+
+function drawCategories(){
+  const el=document.getElementById('categorylist');
+  if(!el)return;
+
+  el.innerHTML=getCategories().map(c=>`
+    <div class="adminrow">
+      <strong>${esc(c)}</strong>
+      <button class="secondary" onclick="renameCategory(${esc(JSON.stringify(c))})">Cambiar nombre</button>
+      <button class="danger" onclick="removeCategory(${esc(JSON.stringify(c))})">Eliminar</button>
+    </div>
+  `).join('');
+}
+function updateCategorySelect(){
+  const select=document.getElementById('newcat');
+  if(!select)return;
+
+  const current=select.value;
+  const categories=getCategories();
+
+  select.innerHTML=categories.map(c=>
+    `<option value="${esc(c)}">${esc(c)}</option>`
+  ).join('');
+
+  if(categories.includes(current)){
+    select.value=current;
+  }else{
+    select.value=categories.includes('Víveres')?'Víveres':categories[0]||'Otros';
+  }
+  }
+function addCategory(){
+  const input=document.getElementById('newcategory');
+  const name=input.value.trim();
+
+  if(!name)return alert('Escribe el nombre de la categoría.');
+
+  if(getCategories().some(c=>c.toLowerCase()===name.toLowerCase())){
+    return alert('Esa categoría ya existe.');
+  }
+
+  localStorage.setItem(
+    'do_categories',
+    JSON.stringify([...getCategories(),name])
+  );
+
+  input.value='';
+  drawCategories();
+  updateCategorySelect();
+}
+function renameCategory(oldName){
+  const newName=prompt('Escribe el nuevo nombre:',oldName);
+  if(!newName||!newName.trim())return;
+
+  const name=newName.trim();
+  if(getCategories().some(c=>c.toLowerCase()===name.toLowerCase()&&c!==oldName)){
+    return alert('Ya existe una categoría con ese nombre.');
+  }
+
+  products.forEach(p=>{
+    if((p.category||'Otros')===oldName)p.category=name;
+  });
+
+  const categories=getCategories().map(c=>c===oldName?name:c);
+  localStorage.setItem('do_categories',JSON.stringify([...new Set(categories)]));
+  save();
+}
+
+function removeCategory(name){
+  if(!confirm('¿Eliminar esta categoría? Sus productos pasarán a Otros.'))return;
+
+  products.forEach(p=>{
+    if((p.category||'Otros')===name)p.category='Otros';
+  });
+
+  const categories=getCategories().filter(c=>c!==name);
+  if(!categories.includes('Otros'))categories.push('Otros');
+
+  localStorage.setItem('do_categories',JSON.stringify(categories));
+  save();
+  }
 function addProduct(){
   const n=document.getElementById('newname').value.trim(), p=Number(document.getElementById('newprice').value);
   if(!n||!p||p<0)return alert('Completa nombre y precio.');

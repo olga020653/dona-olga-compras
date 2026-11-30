@@ -297,7 +297,8 @@ function money(n){return '$' + Number(n).toFixed(2)}
 function save(){localStorage.setItem('do_products', JSON.stringify(products));render()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
-  const groups = [...new Set(products.map(p => p.category || 'Otros'))];
+  const groups = getCategories();
+
 
   document.getElementById('products').innerHTML = groups.map(category => `
     <section class="category-section">

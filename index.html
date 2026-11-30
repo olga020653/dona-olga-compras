@@ -594,10 +594,12 @@ function editProduct(id){
 
   fileInput.click();
 }
+}
 
 
 function removeProduct(id){
-  if(confirm('¿Eliminar este producto del catálogo?')){products=products.filter(p=>p.id!==id);delete cart[id];save()}
+  if(confirm('¿Eliminar este producto del catálogo?')){products=products.filter(p=>p.id!==id);delete cart[id];save()
+}
 }
 render();
 </script>

@@ -306,38 +306,50 @@ const seed = [{"id": "cafe", "name": "Café La Llave", "price": 4.15, "descripti
 let products = [];
 let cart = {};
 
+
 async function loadProducts(){
-  const { data, error } = await supabaseClient
-    .from('products')
-    .select('*');
+
+  const [productsResult, categoriesResult] = await Promise.all([
+    supabaseClient
+      .from('products')
+      .select('*'),
+
+    supabaseClient
+      .from('categories')
+      .select('*')
+  ]);
+
+  const { data, error } = productsResult;
 
   if(error){
-  console.error('Error cargando productos:', error);
-  alert(
-    'ERROR DE SUPABASE: ' +
-    error.message +
-    ' | Código: ' +
-    (error.code || 'Sin código')
-  );
-  return;
-}
+    console.error('Error cargando productos:', error);
+    alert(
+      'ERROR DE SUPABASE: ' +
+      error.message +
+      ' | Código: ' +
+      (error.code || 'Sin código')
+    );
+    return;
+  }
 
   products = (data && data.length > 0) ? data : seed;
 
-  const { data: cats, error: catError } = await supabaseClient
-    .from('categories')
-    .select('*');
+  const { data: cats, error: catError } = categoriesResult;
 
   if(catError){
     console.error('Error cargando categorías:', catError);
   }
 
   if(cats){
-    localStorage.setItem('do_categories', JSON.stringify(cats.map(c => c.name)));
+    localStorage.setItem(
+      'do_categories',
+      JSON.stringify(cats.map(c => c.name))
+    );
   }
 
   render();
 }
+
 function money(n){return '$' + Number(n).toFixed(2)}
 async function save(){
   const { error } = await supabaseClient

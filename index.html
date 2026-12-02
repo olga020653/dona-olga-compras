@@ -328,7 +328,22 @@ async function loadProducts(){
   render();
 }
 function money(n){return '$' + Number(n).toFixed(2)}
-function save(){localStorage.setItem('do_products', JSON.stringify(products));render()}
+async function save(){
+  const { error } = await supabaseClient
+    .from('products')
+    .upsert(products, { onConflict: 'id' });
+
+  if(error){
+    console.error('Error guardando productos:', error);
+    alert('No se pudieron guardar los productos en Supabase.');
+    return;
+  }
+
+  localStorage.setItem('do_products', JSON.stringify(products));
+  render();
+
+  alert('Productos guardados correctamente.');
+}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
   const groups = getCategories();
@@ -519,7 +534,7 @@ function updateCategorySelect(){
     select.value=categories.includes('Víveres')?'Víveres':categories[0]||'Otros';
   }
   }
-function addCategory(){
+async function addCategory(){
   const input=document.getElementById('newcategory');
   const name=input.value.trim();
 
@@ -529,49 +544,127 @@ function addCategory(){
     return alert('Esa categoría ya existe.');
   }
 
-  localStorage.setItem(
-    'do_categories',
-    JSON.stringify([...getCategories(),name])
-  );
+  const {error}=await supabaseClient
+    .from('categories')
+    .insert({name:name});
+
+  if(error){
+    console.error(error);
+    return alert('No se pudo guardar la categoría.');
+  }
 
   input.value='';
+  await loadProducts();
   drawCategories();
   updateCategorySelect();
+
+  alert('Categoría guardada correctamente.');
 }
-function renameCategory(oldName){
+async function renameCategory(oldName){
   const newName=prompt('Escribe el nuevo nombre:',oldName);
   if(!newName||!newName.trim())return;
 
   const name=newName.trim();
+
   if(getCategories().some(c=>c.toLowerCase()===name.toLowerCase()&&c!==oldName)){
     return alert('Ya existe una categoría con ese nombre.');
   }
 
-  products.forEach(p=>{
-    if((p.category||'Otros')===oldName)p.category=name;
-  });
+  const {error:catError}=await supabaseClient
+    .from('categories')
+    .update({name:name})
+    .eq('name',oldName);
 
-  const categories=getCategories().map(c=>c===oldName?name:c);
-  localStorage.setItem('do_categories',JSON.stringify([...new Set(categories)]));
-  save();
+  if(catError){
+    console.error(catError);
+    return alert('No se pudo cambiar el nombre de la categoría.');
+  }
+
+  const updatedProducts=products.map(p=>({
+    ...p,
+    category:(p.category||'Otros')===oldName?name:p.category
+  }));
+
+  const {error:prodError}=await supabaseClient
+    .from('products')
+    .upsert(updatedProducts,{onConflict:'id'});
+
+  if(prodError){
+    console.error(prodError);
+    return alert('La categoría cambió, pero hubo un problema actualizando los productos.');
+  }
+
+  products=updatedProducts;
+  localStorage.setItem('do_products',JSON.stringify(products));
+
+  await loadProducts();
+  drawCategories();
+  updateCategorySelect();
+
+  alert('Categoría actualizada correctamente.');
 }
 
-function removeCategory(name){
-    if(name==='Otros'){
+async function removeCategory(name){
+  if(name==='Otros'){
     return alert('La categoría Otros no se puede eliminar.');
   }
+
   if(!confirm('¿Eliminar esta categoría? Sus productos pasarán a Otros.'))return;
+
+  const {data:otherCategory,error:checkError}=await supabaseClient
+    .from('categories')
+    .select('id')
+    .eq('name','Otros')
+    .maybeSingle();
+
+  if(checkError){
+    console.error(checkError);
+    return alert('No se pudo comprobar la categoría Otros.');
+  }
+
+  if(!otherCategory){
+    const {error:insertError}=await supabaseClient
+      .from('categories')
+      .insert({name:'Otros'});
+
+    if(insertError){
+      console.error(insertError);
+      return alert('No se pudo preparar la categoría Otros.');
+    }
+  }
+
+  const {error:productError}=await supabaseClient
+    .from('products')
+    .update({category:'Otros'})
+    .eq('category',name);
+
+  if(productError){
+    console.error(productError);
+    return alert('No se pudieron mover los productos a Otros.');
+  }
+
+  const {error:deleteError}=await supabaseClient
+    .from('categories')
+    .delete()
+    .eq('name',name);
+
+  if(deleteError){
+    console.error(deleteError);
+    return alert('Los productos pasaron a Otros, pero no se pudo eliminar la categoría.');
+  }
 
   products.forEach(p=>{
     if((p.category||'Otros')===name)p.category='Otros';
   });
 
-  const categories=getCategories().filter(c=>c!==name);
-  if(!categories.includes('Otros'))categories.push('Otros');
+  localStorage.setItem('do_products',JSON.stringify(products));
 
-  localStorage.setItem('do_categories',JSON.stringify(categories));
-  save();
-  }
+  await loadProducts();
+  drawCategories();
+  updateCategorySelect();
+
+  alert('Categoría eliminada correctamente.');
+}
 function addProduct(){
   const n=document.getElementById('newname').value.trim(), p=Number(document.getElementById('newprice').value);
   if(!n||!p||p<0)return alert('Completa nombre y precio.');

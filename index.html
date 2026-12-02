@@ -294,12 +294,6 @@ const seed = [{"id": "cafe", "name": "Café La Llave", "price": 4.15, "descripti
 let products = [];
 let cart = {};
 
-// Corrige también los datos antiguos guardados en el navegador:
-// si una imagen tiene "images" al principio, usa el archivo en la raíz.
-products = products.map(p => ({
-  ...p,
-  image: typeof p.image === 'string' ? p.image.replace(/^images\//, '') : ''
-}));
 async function loadProducts(){
   const { data, error } = await supabaseClient
     .from('products')

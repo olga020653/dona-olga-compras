@@ -250,11 +250,17 @@ footer{
     <p class="muted">El botón se habilita cuando el total sea de al menos $100 USD y los campos obligatorios estén completos y confirmados.</p>
   </section>
   <section class="panel admin">
-    <div id="adminlogin">
-      <button class="secondary" onclick="loginAdmin()">
-        🔐 Acceso de administración
-      </button>
-    </div>
+    
+<div id="adminlogin">
+  <button class="secondary" onclick="loginAdmin()">
+    🔐 Acceso de administración
+  </button>
+
+  <button class="secondary" onclick="recuperarPassword()">
+    ¿Olvidaste tu contraseña?
+  </button>
+</div>
+
 
     <div id="adminarea" class="hidden">
       <h2>Administración del catálogo</h2>

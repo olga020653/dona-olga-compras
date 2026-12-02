@@ -665,15 +665,44 @@ async function removeCategory(name){
 
   alert('Categoría eliminada correctamente.');
 }
-function addProduct(){
-  const n=document.getElementById('newname').value.trim(), p=Number(document.getElementById('newprice').value);
+async function addProduct(){
+  const n=document.getElementById('newname').value.trim();
+  const p=Number(document.getElementById('newprice').value);
+
   if(!n||!p||p<0)return alert('Completa nombre y precio.');
+
   const file=document.getElementById('newimage').files[0];
-  const finish=img=>{products.push({id:'p'+Date.now(),name:n,price:p,description:document.getElementById('newdesc').value,category:document.getElementById('newcat').value,image:img||''});save();document.getElementById('newname').value='';document.getElementById('newprice').value='';document.getElementById('newdesc').value='';document.getElementById('newimage').value=''};
-  if(file){const r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(file)}else finish('');
+
+  const finish=async img=>{
+    const newProduct={
+      id:'p'+Date.now(),
+      name:n,
+      price:p,
+      description:document.getElementById('newdesc').value,
+      category:document.getElementById('newcat').value,
+      image:img||''
+    };
+
+    products.push(newProduct);
+
+    await save();
+
+    document.getElementById('newname').value='';
+    document.getElementById('newprice').value='';
+    document.getElementById('newdesc').value='';
+    document.getElementById('newimage').value='';
+  };
+
+  if(file){
+    const r=new FileReader();
+    r.onload=()=>finish(r.result);
+    r.readAsDataURL(file);
+  }else{
+    await finish('');
+  }
 }
 
-function editProduct(id){
+async function editProduct(id){
   const p=products.find(x=>x.id===id);
   if(!p)return;
 
@@ -683,7 +712,9 @@ function editProduct(id){
 
   const price=prompt('Precio USD:',p.price);
   if(price===null)return;
+
   const newPrice=Number(price.replace(',','.'));
+
   if(!Number.isFinite(newPrice)||newPrice<0){
     return alert('Introduce un precio válido.');
   }
@@ -699,6 +730,7 @@ function editProduct(id){
     'Escribe el número de la nueva categoría:\n'+categoryList,
     String(currentIndex)
   );
+
   if(choice===null)return;
 
   const category=categories[Number(choice)-1];
@@ -709,36 +741,55 @@ function editProduct(id){
   p.description=description.trim();
   p.category=category;
 
-  save();
+  await save();
 
   if(confirm('¿También deseas cambiar la fotografía de este producto?')){
-  const fileInput=document.createElement('input');
-  fileInput.type='file';
-  fileInput.accept='image/*';
+    const fileInput=document.createElement('input');
+    fileInput.type='file';
+    fileInput.accept='image/*';
 
-  fileInput.onchange=function(){
-    const file=fileInput.files[0];
-    if(!file)return;
+    fileInput.onchange=function(){
+      const file=fileInput.files[0];
+      if(!file)return;
 
-    const reader=new FileReader();
+      const reader=new FileReader();
 
-    reader.onload=function(){
-      p.image=reader.result;
-      save();
-      alert('Producto y fotografía actualizados.');
+      reader.onload=async function(){
+        p.image=reader.result;
+        await save();
+        alert('Producto y fotografía actualizados.');
+      };
+
+      reader.readAsDataURL(file);
     };
 
-    reader.readAsDataURL(file);
-  };
-
-  fileInput.click();
-}
+    fileInput.click();
+  }
 }
 
 
-function removeProduct(id){
-  if(confirm('¿Eliminar este producto del catálogo?')){products=products.filter(p=>p.id!==id);delete cart[id];save()
-}
+async function removeProduct(id){
+  if(!confirm('¿Eliminar este producto del catálogo?'))return;
+
+  const {error}=await supabaseClient
+    .from('products')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    console.error('Error eliminando producto:',error);
+    return alert('No se pudo eliminar el producto de Supabase.');
+  }
+
+  products=products.filter(p=>p.id!==id);
+  delete cart[id];
+
+  localStorage.setItem('do_products',JSON.stringify(products));
+
+  render();
+  drawAdmin();
+
+  alert('Producto eliminado correctamente.');
 }
 loadProducts();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

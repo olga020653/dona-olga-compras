@@ -440,6 +440,25 @@ Confirmación: datos revisados por el comprador.`;
     '_blank'
   );
 }
+async function recuperarPassword(){
+  const email = prompt('Introduce el correo del administrador:');
+  if(email === null || !email.trim()) return;
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    email.trim(),
+    {
+      redirectTo: window.location.origin
+    }
+  );
+
+  if(error){
+    alert('No se pudo enviar el correo: ' + error.message);
+    console.error(error);
+    return;
+  }
+
+  alert('Solicitud enviada. Revisa tu correo para restablecer la contraseña.');
+}
 async function loginAdmin(){
   const email = prompt('Introduce el correo del administrador:');
   if(email === null) return;

@@ -394,45 +394,66 @@ let cart = {};
 
 async function loadProducts(){
 
-  const [productsResult, categoriesResult] = await Promise.all([
-    supabaseClient
-      .from('products')
-      .select('*'),
+  const loading = document.getElementById('catalogLoading');
 
-    supabaseClient
-      .from('categories')
-      .select('*')
-  ]);
+  loading?.classList.add('active');
 
-  const { data, error } = productsResult;
+  try {
 
-  if(error){
-    console.error('Error cargando productos:', error);
+    const [productsResult, categoriesResult] = await Promise.all([
+      supabaseClient
+        .from('products')
+        .select('*'),
+
+      supabaseClient
+        .from('categories')
+        .select('*')
+    ]);
+
+    const { data, error } = productsResult;
+
+    if(error){
+      console.error('Error cargando productos:', error);
+      alert(
+        'ERROR DE SUPABASE: ' +
+        error.message +
+        ' | Código: ' +
+        (error.code || 'Sin código')
+      );
+      return;
+    }
+
+    products = (data && data.length > 0) ? data : seed;
+
+    const { data: cats, error: catError } = categoriesResult;
+
+    if(catError){
+      console.error('Error cargando categorías:', catError);
+    }
+
+    if(cats){
+      localStorage.setItem(
+        'do_categories',
+        JSON.stringify(cats.map(c => c.name))
+      );
+    }
+
+    render();
+
+  } catch(error) {
+
+    console.error('Error inesperado:', error);
+
     alert(
-      'ERROR DE SUPABASE: ' +
-      error.message +
-      ' | Código: ' +
-      (error.code || 'Sin código')
+      'ERROR AL CARGAR EL CATÁLOGO: ' +
+      (error.message || 'Error de conexión')
     );
-    return;
+
+  } finally {
+
+    loading?.classList.remove('active');
+
   }
-
-  products = (data && data.length > 0) ? data : seed;
-
-  const { data: cats, error: catError } = categoriesResult;
-
-  if(catError){
-    console.error('Error cargando categorías:', catError);
-  }
-
-  if(cats){
-    localStorage.setItem(
-      'do_categories',
-      JSON.stringify(cats.map(c => c.name))
-    );
-  }
-
-  render();
 }
 
 function money(n){return '$' + Number(n).toFixed(2)}

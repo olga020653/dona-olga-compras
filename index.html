@@ -463,9 +463,68 @@ async function loginAdmin(){
     return;
   }
 
+  const {data:existingProducts,error:checkError}=await supabaseClient
+    .from('products')
+    .select('id')
+    .limit(1);
+
+  if(checkError){
+    console.error(checkError);
+    alert('No se pudo comprobar el catálogo.');
+    return;
+  }
+
+  if(!existingProducts || existingProducts.length===0){
+    const {error:seedError}=await supabaseClient
+      .from('products')
+      .upsert(seed,{onConflict:'id'});
+
+    if(seedError){
+      console.error(seedError);
+      alert('No se pudieron cargar los productos iniciales.');
+      return;
+    }
+  }
+
+  const categoryNames=[
+    ...new Set([...seed.map(p=>p.category||'Otros'),'Otros'])
+  ];
+
+  const {data:existingCategories,error:catError}=await supabaseClient
+    .from('categories')
+    .select('name');
+
+  if(catError){
+    console.error(catError);
+    alert('No se pudieron comprobar las categorías.');
+    return;
+  }
+
+  const existingNames=(existingCategories||[]).map(c=>c.name);
+  const missingCategories=categoryNames
+    .filter(name=>!existingNames.includes(name))
+    .map(name=>({name}));
+
+  if(missingCategories.length>0){
+    const {error:insertCatError}=await supabaseClient
+      .from('categories')
+      .insert(missingCategories);
+
+    if(insertCatError){
+      console.error(insertCatError);
+      alert('Los productos se guardaron, pero hubo un problema con las categorías.');
+      return;
+    }
+  }
+
+  await loadProducts();
+
   document.getElementById('adminarea').classList.remove('hidden');
   document.getElementById('adminlogin').classList.add('hidden');
+
   drawAdmin();
+
+  alert('Catálogo conectado y cargado correctamente.');
 }
 function toggleAdmin(){document.getElementById('adminarea').classList.toggle('hidden')}
 function drawAdmin(){

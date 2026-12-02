@@ -193,6 +193,71 @@ footer{
   background:#FFE8C2;
   border-radius:10px;
 }
+.catalog-loading {
+  display: none;
+  margin: 14px 0;
+  padding: 18px;
+  text-align: center;
+  background: linear-gradient(120deg, #e8f2ff, #fff0f0);
+  border: 2px solid #1769e0;
+  border-radius: 14px;
+}
+
+.catalog-loading.active {
+  display: block;
+}
+
+.catalog-loading strong {
+  display: block;
+  color: #e31b23;
+  font-size: 18px;
+  animation: softBlink 1.8s ease-in-out infinite;
+}
+
+.loading-text {
+  color: #0756b8;
+  font-size: 20px;
+  font-weight: bold;
+  margin: 9px 0;
+  animation: softBlink 1.8s ease-in-out infinite;
+}
+
+.loading-dots {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin: 12px;
+}
+
+.loading-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1769e0;
+  animation: movingDots 1s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(odd) {
+  background: #e31b23;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: .15s; }
+.loading-dots span:nth-child(3) { animation-delay: .30s; }
+.loading-dots span:nth-child(4) { animation-delay: .45s; }
+.loading-dots span:nth-child(5) { animation-delay: .60s; }
+
+.catalog-loading p {
+  color: #174a87;
+  margin-bottom: 0;
+}
+
+@keyframes softBlink {
+  50% { opacity: .55; }
+}
+
+@keyframes movingDots {
+  50% { transform: translateY(-8px); opacity: .5; }
+}
 </style>
 </head>
 <body>

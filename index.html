@@ -284,7 +284,7 @@ footer{
 <script>
 const SUPABASE_URL = 'https://ilzqxgrqurpsiygpxxae.supabase.co';
 
-const SUPABASE_PUBLISHABLE_KEY =sb_publishable_3CgrWo3598QD57zUz5cHNg_xYXYgxQ3 ;
+const SUPABASE_PUBLISHABLE_KEY ='sb_publishable_3CgrWo3598QD57zUz5cHNg_xYXYgxQ3';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -430,16 +430,27 @@ Confirmación: datos revisados por el comprador.`;
     '_blank'
   );
 }
-function loginAdmin(){
-  const password=prompt('Introduce la contraseña de administración:');
+async function loginAdmin(){
+  const email = prompt('Introduce el correo del administrador:');
+  if(email === null) return;
 
-  if(password==='19831985'){
-    document.getElementById('adminarea').classList.remove('hidden');
-    document.getElementById('adminlogin').classList.add('hidden');
-    drawAdmin();
-  }else if(password!==null){
-    alert('Contraseña incorrecta.');
+  const password = prompt('Introduce la contraseña:');
+  if(password === null) return;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email.trim(),
+    password: password
+  });
+
+  if(error){
+    alert('No se pudo iniciar sesión. Comprueba tus datos.');
+    console.error(error);
+    return;
   }
+
+  document.getElementById('adminarea').classList.remove('hidden');
+  document.getElementById('adminlogin').classList.add('hidden');
+  drawAdmin();
 }
 function toggleAdmin(){document.getElementById('adminarea').classList.toggle('hidden')}
 function drawAdmin(){

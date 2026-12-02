@@ -393,7 +393,8 @@ let cart = {};
 
 
 async function loadProducts(){
-
+const inicioCarga = Date.now();
+console.log('INICIO DE CARGA DEL CATÁLOGO');
   const loading = document.getElementById('catalogLoading');
 
   loading?.classList.add('active');
@@ -452,7 +453,11 @@ async function loadProducts(){
   } finally {
 
     loading?.classList.remove('active');
-
+console.log(
+  'TIEMPO TOTAL DE CARGA:',
+  ((Date.now() - inicioCarga) / 1000).toFixed(2),
+  'segundos'
+);
   }
 }
 

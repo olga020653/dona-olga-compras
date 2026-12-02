@@ -219,9 +219,25 @@ footer{
 
 </section>
 
+
 <main class="wrap">
   <div class="toolbar">
-    <div><h2>Catálogo de productos</h2><span class="muted">Selecciona productos y cantidades para armar tu pedido.</span></div>
+    <div>
+      <h2>Catálogo de productos</h2>
+
+      <div id="catalogLoading" class="catalog-loading">
+        <strong>¡PREPARANDO TU COMPRA!</strong>
+        <div class="loading-text">Cargando productos...</div>
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+          <span></span><span></span>
+        </div>
+        <p>Estamos preparando nuestro catálogo para ti. ¡Gracias por tu espera!</p>
+      </div>
+
+      <span class="muted">Selecciona productos y cantidades para confeccionar tu pedido.</span>
+    </div>
+
     <button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">🛒 Carrito (<span id="count">0</span>)</button>
   </div>
   <div id="products" class="grid"></div>

@@ -312,10 +312,15 @@ async function loadProducts(){
     .select('*');
 
   if(error){
-    console.error('Error cargando productos:', error);
-    alert('No se pudieron cargar los productos. Revisa la conexión.');
-    return;
-  }
+  console.error('Error cargando productos:', error);
+  alert(
+    'ERROR DE SUPABASE: ' +
+    error.message +
+    ' | Código: ' +
+    (error.code || 'Sin código')
+  );
+  return;
+}
 
   products = (data && data.length > 0) ? data : seed;
 

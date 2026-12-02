@@ -311,7 +311,7 @@ async function loadProducts(){
     return;
   }
 
-  products = data || [];
+  products = (data && data.length > 0) ? data : seed;
 
   const { data: cats, error: catError } = await supabaseClient
     .from('categories')

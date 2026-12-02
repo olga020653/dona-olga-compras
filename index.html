@@ -453,7 +453,7 @@ async function recuperarPassword(){
   const { error } = await supabaseClient.auth.resetPasswordForEmail(
     email.trim(),
     {
-      redirectTo: window.location.origin
+      redirectTo: window.location.origin + window.location.pathname + '?reset-password=1'
     }
   );
 

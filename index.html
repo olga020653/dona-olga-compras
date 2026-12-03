@@ -392,41 +392,50 @@ let products = [];
 let cart = {};
 
 
-async function loadProducts(){
-const inicioCarga = Date.now();
-console.log('INICIO DE CARGA DEL CATÁLOGO');
-  const loading = document.getElementById('catalogLoading');
 
+async function loadProducts(){
+
+  const inicioCarga = Date.now();
+  console.log('INICIO DE CARGA DEL CATÁLOGO');
+
+  const loading = document.getElementById('catalogLoading');
   loading?.classList.add('active');
 
   try {
 
-    const [productsResult, categoriesResult] = await Promise.all([
-      supabaseClient
-        .from('products')
-        .select('*'),
-
-      supabaseClient
-        .from('categories')
-        .select('*')
-    ]);
-
-    const { data, error } = productsResult;
+    // Cargar primero los productos
+    const { data, error } = await supabaseClient
+      .from('products')
+      .select('*');
 
     if(error){
       console.error('Error cargando productos:', error);
+
       alert(
         'ERROR DE SUPABASE: ' +
         error.message +
         ' | Código: ' +
         (error.code || 'Sin código')
       );
+
       return;
     }
 
+    // Mostrar productos inmediatamente
     products = (data && data.length > 0) ? data : seed;
 
-    const { data: cats, error: catError } = categoriesResult;
+    render();
+
+    console.log(
+      'PRODUCTOS MOSTRADOS EN:',
+      ((Date.now() - inicioCarga) / 1000).toFixed(2),
+      'segundos'
+    );
+
+    // Cargar categorías después de mostrar los productos
+    const { data: cats, error: catError } = await supabaseClient
+      .from('categories')
+      .select('*');
 
     if(catError){
       console.error('Error cargando categorías:', catError);
@@ -438,8 +447,6 @@ console.log('INICIO DE CARGA DEL CATÁLOGO');
         JSON.stringify(cats.map(c => c.name))
       );
     }
-
-    render();
 
   } catch(error) {
 
@@ -453,13 +460,16 @@ console.log('INICIO DE CARGA DEL CATÁLOGO');
   } finally {
 
     loading?.classList.remove('active');
-console.log(
-  'TIEMPO TOTAL DE CARGA:',
-  ((Date.now() - inicioCarga) / 1000).toFixed(2),
-  'segundos'
-);
+
+    console.log(
+      'TIEMPO TOTAL DE CARGA:',
+      ((Date.now() - inicioCarga) / 1000).toFixed(2),
+      'segundos'
+    );
+
   }
 }
+
 
 function money(n){return '$' + Number(n).toFixed(2)}
 async function save(){

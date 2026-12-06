@@ -499,7 +499,13 @@ function render(){
       <div class="category-products">
         ${products.filter(p => (p.category || 'Otros') === category).map(p => `
           <article class="card">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none'">
+            <img
+  src="${esc(p.image)}"
+  alt="${esc(p.name)}"
+  loading="lazy"
+  decoding="async"
+  onerror="this.style.display='none'"
+>
             <h3>${esc(p.name)}</h3>
             <div class="muted">${esc(p.description || '')}</div>
             <p class="price">${money(p.price)}</p>

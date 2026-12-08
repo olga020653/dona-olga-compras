@@ -814,6 +814,7 @@ async function loginAdmin(){
   alert('Catálogo conectado y cargado correctamente.');
 }
 function toggleAdmin(){document.getElementById('adminarea').classList.toggle('hidden')}
+
 function drawAdmin(){
   const el=document.getElementById('adminlist');
   if(!el)return;
@@ -828,6 +829,16 @@ function drawAdmin(){
 
     <div id="categorylist"></div>
 
+    <h3>Optimización de fotografías</h3>
+
+    <p>Trasladar las fotografías antiguas al almacenamiento nuevo.</p>
+
+    <button onclick="migrateOldPhotos()">
+      Migrar fotografías antiguas
+    </button>
+
+    <p id="migrationStatus"></p>
+
     <h3>Administración de productos</h3>
 
     ${products.map(p=>`
@@ -840,8 +851,104 @@ function drawAdmin(){
   `;
 
   drawCategories();
-updateCategorySelect();
+  updateCategorySelect();
 }
+
+async function migrateOldPhotos(){
+  const btn = document.querySelector(
+    'button[onclick="migrateOldPhotos()"]'
+  );
+
+  const status = document.getElementById('migrationStatus');
+
+  const oldPhotos = products.filter(p =>
+    typeof p.image === 'string' &&
+    p.image.startsWith('data:image/')
+  );
+
+  if(!oldPhotos.length){
+    alert('No quedan fotografías antiguas pendientes de migrar.');
+    return;
+  }
+
+  if(!confirm('Se van a trasladar ' + oldPhotos.length +
+    ' fotografías. ¿Deseas continuar?')){
+    return;
+  }
+
+  btn.disabled = true;
+
+  let completed = 0;
+  let failed = 0;
+
+  for(const p of oldPhotos){
+    status.textContent =
+      'Migrando ' + (completed + failed + 1) +
+      ' de ' + oldPhotos.length + ': ' + p.name;
+
+    try {
+      const response = await fetch(p.image);
+      if(!response.ok) throw new Error('No se pudo leer la imagen antigua.');
+
+      const blob = await response.blob();
+
+      const extensions = {
+        'image/jpeg':'jpg',
+        'image/png':'png',
+        'image/webp':'webp',
+        'image/gif':'gif'
+      };
+
+      const extension = extensions[blob.type] || 'jpg';
+      const filePath = 'migradas/' + p.id + '-' +
+        Date.now() + '.' + extension;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from('productos')
+        .upload(filePath, blob, {
+          contentType: blob.type || 'image/jpeg',
+          upsert: false
+        });
+
+      if(uploadError) throw uploadError;
+
+      const { data: urlData } = supabaseClient
+        .storage
+        .from('productos')
+        .getPublicUrl(filePath);
+
+      const publicUrl = urlData.publicUrl;
+
+      const { error: updateError } = await supabaseClient
+        .from('products')
+        .update({ image: publicUrl })
+        .eq('id', p.id);
+
+      if(updateError) throw updateError;
+
+      p.image = publicUrl;
+      completed++;
+
+    } catch(error) {
+      console.error('Error migrando ' + p.name, error);
+      failed++;
+    }
+
+    status.textContent =
+      'Completadas: ' + completed +
+      ' · Pendientes o con error: ' + failed;
+  }
+
+  render();
+
+  alert(
+    'Migración terminada.\n' +
+    'Fotografías trasladadas: ' + completed +
+    '\nCon errores: ' + failed
+  );
+}
+
   function getCategories(){
   const saved=JSON.parse(localStorage.getItem('do_categories')||'[]');
 

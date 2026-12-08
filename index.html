@@ -589,21 +589,23 @@ function validate(){
 document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',validate));
 document.getElementById('confirm').addEventListener('change',validate);
 
-function sendOrder(){
-  const t=total();
-  if(t<100)return;
 
-  const date=new Date().toLocaleString('es-CU',{
+function sendOrder(){
+  const t = total();
+
+  if(t < 100) return;
+
+  const date = new Date().toLocaleString('es-CU',{
     timeZone:'America/Havana'
   });
 
-  const categories={};
+  const categories = {};
 
   products.filter(p=>cart[p.id]>0).forEach(p=>{
-    const category=p.category || 'OTROS PRODUCTOS';
+    const category = p.category || 'OTROS PRODUCTOS';
 
     if(!categories[category]){
-      categories[category]=[];
+      categories[category] = [];
     }
 
     categories[category].push(
@@ -611,13 +613,13 @@ function sendOrder(){
     );
   });
 
-  const lines=Object.entries(categories)
+  const lines = Object.entries(categories)
     .map(([category,items])=>
       `\n${category.toUpperCase()}\n${items.join('\n')}`
     )
     .join('\n');
 
-  const msg=`DOÑA OLGA - NUEVO PEDIDO
+  const msg = `DOÑA OLGA - NUEVO PEDIDO
 Fecha y hora (Cuba): ${date}
 
 COMPRADOR
@@ -640,11 +642,47 @@ TOTAL: ${money(t)} USD
 Observaciones: ${notes.value}
 Confirmación: datos revisados por el comprador.`;
 
-  window.open(
-    'https://wa.me/5353204831?text='+encodeURIComponent(msg),
-    '_blank'
-  );
+  const url = 'https://wa.me/5353204831?text=' +
+    encodeURIComponent(msg);
+
+  const whatsapp = window.open(url, '_blank');
+
+  if(!whatsapp){
+    alert('No se pudo abrir WhatsApp. El pedido sigue en la página.');
+    return;
+  }
+
+  // LIMPIAR EL CARRITO
+  Object.keys(cart).forEach(id=>{
+    cart[id] = 0;
+  });
+
+  // LIMPIAR LOS DATOS DEL COMPRADOR
+  const fields = [
+    'buyer',
+    'country',
+    'phone',
+    'buyerwa',
+    'recipient',
+    'recipientphone',
+    'address',
+    'notes'
+  ];
+
+  fields.forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+
+  // DESMARCAR LA CONFIRMACIÓN
+  document.getElementById('confirm').checked = false;
+
+  // ACTUALIZAR TODA LA PÁGINA
+  render();
+  validate();
+
+  alert('¡PEDIDO PREPARADO! WhatsApp se ha abierto. La página está lista para un nuevo pedido.');
 }
+
 async function recuperarPassword(){
   const email = prompt('Introduce el correo del administrador:');
   if(email === null || !email.trim()) return;

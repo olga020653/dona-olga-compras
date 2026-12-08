@@ -1012,6 +1012,7 @@ async function removeCategory(name){
   alert('Categoría eliminada correctamente.');
 }
 
+
 async function addProduct(){
   const btn = document.querySelector(
     'button[onclick="addProduct()"]'
@@ -1030,20 +1031,38 @@ async function addProduct(){
   btn.disabled = true;
   btn.textContent = 'Guardando producto...';
 
+  let imagePath = '';
+
   try {
+    const productId = 'p' + Date.now();
     let img = '';
 
     if(file){
-      img = await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = () => reject(new Error('No se pudo leer la fotografía.'));
-        r.readAsDataURL(file);
-      });
+      const extension = (file.name.split('.').pop() || 'jpg')
+        .toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      imagePath = productId + '.' + extension;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from('productos')
+        .upload(imagePath, file, {
+          contentType: file.type || 'image/jpeg',
+          upsert: false
+        });
+
+      if(uploadError) throw uploadError;
+
+      const { data: urlData } = supabaseClient
+        .storage
+        .from('productos')
+        .getPublicUrl(imagePath);
+
+      img = urlData.publicUrl;
     }
 
     const newProduct = {
-      id: 'p' + Date.now(),
+      id: productId,
       name: n,
       price: p,
       description: document.getElementById('newdesc').value,
@@ -1058,9 +1077,6 @@ async function addProduct(){
     if(error) throw error;
 
     products.push(newProduct);
-
-    
-
     render();
 
     document.getElementById('newname').value = '';
@@ -1072,7 +1088,15 @@ async function addProduct(){
 
   } catch(error) {
     console.error('Error agregando producto:', error);
+
     alert('No se pudo agregar el producto: ' + error.message);
+
+    if(imagePath){
+      await supabaseClient.storage
+        .from('productos')
+        .remove([imagePath]);
+    }
+
   } finally {
     btn.disabled = false;
     btn.textContent = 'Agregar producto';

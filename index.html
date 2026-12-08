@@ -1359,6 +1359,125 @@ async function removeProduct(id){
   alert('Producto eliminado correctamente.');
 }
 loadProducts();
+  
+async function exportPhotosBackup(){
+
+  const btn = document.getElementById('backupPhotosBtn');
+
+  try {
+    if(typeof JSZip === 'undefined'){
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error('No se pudo cargar el compresor ZIP. Revisa la conexión.')
+        );
+        document.head.appendChild(script);
+      });
+    }
+
+    if(btn){
+      btn.disabled = true;
+      btn.textContent = 'Preparando fotografías...';
+    }
+
+    alert('Comenzando la copia de seguridad de las fotografías. Espera a que termine.');
+
+    const zip = new JSZip();
+    const bucket = supabaseClient.storage.from('productos');
+    let total = 0;
+
+    async function recorrerCarpeta(carpeta){
+
+      let offset = 0;
+
+      while(true){
+
+        const { data: archivos, error } = await bucket.list(
+          carpeta,
+          { limit: 100, offset: offset }
+        );
+
+        if(error) throw error;
+        if(!archivos || archivos.length === 0) break;
+
+        for(const archivo of archivos){
+
+          const ruta = carpeta
+            ? carpeta + '/' + archivo.name
+            : archivo.name;
+
+          if(archivo.id === null){
+
+            await recorrerCarpeta(ruta);
+
+          } else {
+
+            const { data, error: downloadError } =
+              await bucket.download(ruta);
+
+            if(downloadError) throw downloadError;
+
+            zip.file(ruta, data);
+            total++;
+
+            if(btn){
+              btn.textContent = 'Guardando ' + total + ' fotografías...';
+            }
+          }
+        }
+
+        offset += archivos.length;
+
+        if(archivos.length < 100) break;
+      }
+    }
+
+    await recorrerCarpeta('');
+
+    if(total === 0){
+      throw new Error('No se encontraron fotografías en el almacenamiento.');
+    }
+
+    const contenido = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    });
+
+    const url = URL.createObjectURL(contenido);
+    const enlace = document.createElement('a');
+
+    enlace.href = url;
+    enlace.download = 'respaldo-fotografias-dona-olga.zip';
+
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    alert(
+      '¡COPIA DE FOTOGRAFÍAS CREADA!\n' +
+      'Fotografías guardadas: ' + total
+    );
+
+  } catch(error){
+
+    console.error('Error en respaldo de fotografías:', error);
+
+    alert('No se pudo completar el respaldo: ' + error.message);
+
+  } finally {
+
+    if(btn){
+      btn.disabled = false;
+      btn.textContent = 'Descargar copia de fotografías';
+    }
+  }
+}
+
 </script>
 </body>
 </html>

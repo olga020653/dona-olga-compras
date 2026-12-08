@@ -258,6 +258,56 @@ footer{
 @keyframes movingDots {
   50% { transform: translateY(-8px); opacity: .5; }
 }
+
+/* ANIMACIÓN DEL ENCABEZADO DOÑA OLGA */
+
+body > header {
+  background-size: 200% 200%;
+  animation: fondoOlga 8s ease infinite;
+}
+
+body > header h1 {
+  animation: entradaOlga 1.5s ease both,
+             brilloOlga 3s ease-in-out infinite;
+}
+
+body > header h2 {
+  animation: entradaOlga 2s ease both;
+}
+
+body > header p {
+  animation: entradaOlga 2.5s ease both;
+}
+
+@keyframes fondoOlga {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes entradaOlga {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brilloOlga {
+  0%, 100% { text-shadow: 0 0 2px #FFC928; }
+  50% { text-shadow: 0 0 12px #FFC928; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > header,
+  body > header * {
+    animation: none !important;
+  }
+}
+
 </style>
 </head>
 <body>

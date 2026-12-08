@@ -857,6 +857,61 @@ function drawAdmin(){
   updateCategorySelect();
 }
 
+async function exportBackup(){
+
+  try {
+    alert('Preparando copia de seguridad de Doña Olga...');
+
+    const { data: savedProducts, error: productsError } =
+      await supabaseClient
+        .from('products')
+        .select('*');
+
+    if(productsError) throw productsError;
+
+    const { data: savedCategories, error: categoriesError } =
+      await supabaseClient
+        .from('categories')
+        .select('*');
+
+    if(categoriesError) throw categoriesError;
+
+    const backup = {
+      tienda: 'Doña Olga',
+      fecha: new Date().toISOString(),
+      productos: savedProducts,
+      categorias: savedCategories
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'respaldo-dona-olga.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    alert(
+      '¡COPIA DE SEGURIDAD CREADA CORRECTAMENTE!\n' +
+      'Productos: ' + savedProducts.length +
+      '\nCategorías: ' + savedCategories.length
+    );
+
+  } catch(error) {
+    console.error('Error creando respaldo:', error);
+    alert('No se pudo crear la copia: ' + error.message);
+  }
+}
+
 async function migrateOldPhotos(){
   const btn = document.querySelector(
     'button[onclick="migrateOldPhotos()"]'

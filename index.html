@@ -666,14 +666,12 @@ function drawCart(){
   document.getElementById('minimum').textContent=t>=100?'¡Compra mínima alcanzada!':`Te faltan ${money(100-t)} USD para alcanzar la compra mínima.`;
   validate();
 }
+
 function validate(){
   const ids=['buyer','country','phone','buyerwa','recipient','recipientphone','address'];
-  const ok=ids.every(id=>document.getElementById(id).value.trim())&&document.getElementById('confirm').checked&&total()>=100;
+  const ok=ids.every(id=>document.getElementById(id).value.trim())&&document.getElementById('confirm').checked;
   document.getElementById('send').disabled=!ok;
 }
-document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',validate));
-document.getElementById('confirm').addEventListener('change',validate);
-
 
 function sendOrder(){
   const t = total();

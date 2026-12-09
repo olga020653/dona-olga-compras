@@ -686,7 +686,7 @@ const finalAmount = t + delivery;
 document.getElementById('total').textContent = money(t) + ' USD';
 document.getElementById('minimum').textContent =
   t >= 100 ? '¡Felicidades! Tu entrega es completamente GRATIS.' :
-  '¡Realiza tu pedido! La entrega a domicilio tiene una tarifa de $10 USD.';
+  '¡Realiza tu pedido! Los pedidos inferiores a 100.00 USD tienen un costo de entrega a domicilio de 10.00 USD.';
 
 document.getElementById('deliveryCost').textContent =
   'Entrega: ' + money(delivery) + ' USD';

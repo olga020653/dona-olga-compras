@@ -694,7 +694,6 @@ function validate(){
 function sendOrder(){
   const t = total();
 
-  if(t < 100) return;
 
   const date = new Date().toLocaleString('es-CU',{
     timeZone:'America/Havana'

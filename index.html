@@ -704,6 +704,19 @@ function validate(){
   document.getElementById('send').disabled=!ok;
 }
 
+// ACTIVAR EL BOTÓN AL COMPLETAR LOS DATOS
+document.querySelectorAll(
+  '#buyer, #country, #phone, #buyerwa, #recipient, #recipientphone, #address'
+).forEach(el => {
+  el.addEventListener('input', validate);
+  el.addEventListener('change', validate);
+});
+
+document.getElementById('confirm').addEventListener('change', validate);
+
+// Comprobar el estado inicial
+validate();
+
 function sendOrder(){
   const t = total();
 

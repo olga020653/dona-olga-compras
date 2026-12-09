@@ -665,11 +665,25 @@ function drawCart(){
   const chosen=products.filter(p=>cart[p.id]>0);
   document.getElementById('count').textContent=chosen.reduce((s,p)=>s+cart[p.id],0);
   document.getElementById('cartlines').innerHTML=chosen.length?chosen.map(p=>`<div class="line"><span>${esc(p.name)} × ${cart[p.id]} <button class="secondary" onclick="change('${esc(p.id)}',-1)">−</button> <button onclick="change('${esc(p.id)}',1)">+</button></span><b>${money(p.price*cart[p.id])}</b></div>`).join(''):'Todavía no has agregado productos.';
-  const t=total();
-  document.getElementById('total').textContent=money(t)+' USD';
-  document.getElementById('minimum').textContent=t>=100?'¡Compra mínima alcanzada!':`Te faltan ${money(100-t)} USD para alcanzar la compra mínima.`;
-  validate();
+  
+const t = total();
+const delivery = t >= 100 ? 0 : 10;
+const finalAmount = t + delivery;
+
+document.getElementById('total').textContent = money(t) + ' USD';
+document.getElementById('minimum').textContent =
+  t >= 100 ? '¡Felicidades! Tu entrega es completamente GRATIS.' :
+  '¡Realiza tu pedido! La entrega a domicilio tiene una tarifa de $10 USD.';
+
+document.getElementById('deliveryCost').textContent =
+  'Entrega: ' + money(delivery) + ' USD';
+
+document.getElementById('finalTotal').textContent =
+  'Total a pagar: ' + money(finalAmount) + ' USD';
+
+validate();
 }
+
 
 function validate(){
   const ids=['buyer','country','phone','buyerwa','recipient','recipientphone','address'];

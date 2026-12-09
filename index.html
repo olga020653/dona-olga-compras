@@ -487,8 +487,7 @@ body > header p {
 
   </section>
   <section class="panel admin">
-  <div style="display:none">  
-<div id="adminlogin">
+  <div id="adminlogin" style="display:none">
   <button class="secondary" onclick="loginAdmin()">
     🔐 Acceso de administración
   </button>
@@ -497,7 +496,12 @@ body > header p {
     ¿Olvidaste tu contraseña?
   </button>
 </div>
-  </div>
+
+<script>
+if (new URLSearchParams(window.location.search).get('admin') === '1') {
+  document.getElementById('adminlogin').style.display = 'block';
+}
+</script>
 
     <div id="adminarea" class="hidden">
       <h2>Administración del catálogo</h2>

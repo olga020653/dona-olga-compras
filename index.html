@@ -308,6 +308,91 @@ body > header p {
   }
 }
 
+.delivery-banner {
+  background: linear-gradient(135deg, #fff0d5, #ffd1a6, #ffb477, #ffe5bd);
+  border: 2px solid #e97835;
+  border-radius: 16px;
+  padding: 20px 12px;
+  margin: 15px auto;
+  text-align: center;
+  box-shadow: 0 5px 18px rgba(190, 82, 25, 0.22);
+  animation: deliveryGlow 3s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+.delivery-title {
+  color: #9d351e;
+  font-size: 18px;
+  font-weight: 900;
+  animation: deliveryFloat 3s ease-in-out infinite;
+}
+
+.delivery-free {
+  color: #b52d16;
+  font-size: 25px;
+  font-weight: 900;
+  margin: 12px 0;
+  animation: deliveryPulse 1.8s ease-in-out infinite;
+}
+
+.delivery-price {
+  color: #75400e;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.delivery-divider {
+  height: 2px;
+  background: #e58a3c;
+  margin: 14px auto;
+  width: 75%;
+}
+
+.delivery-paid {
+  color: #8b321c;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.delivery-fee {
+  color: #a72d16;
+  font-size: 21px;
+  font-weight: 900;
+  margin: 8px 0;
+}
+
+.delivery-footer {
+  color: #8d321c;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.delivery-area {
+  color: #754b31;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+@keyframes deliveryGlow {
+  0%, 100% {
+    box-shadow: 0 5px 18px rgba(190, 82, 25, 0.18);
+  }
+  50% {
+    box-shadow: 0 5px 25px rgba(230, 100, 30, 0.42);
+  }
+}
+
+@keyframes deliveryFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes deliveryPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
 </style>
 </head>
 <body>

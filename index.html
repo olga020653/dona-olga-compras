@@ -720,7 +720,11 @@ function sendOrder(){
     )
     .join('\n');
 
-  const msg = `DOÑA OLGA - NUEVO PEDIDO
+  
+const delivery = t >= 100 ? 0 : 10;
+const finalAmount = t + delivery;
+
+const msg = `DOÑA OLGA - NUEVO PEDIDO
 Fecha y hora (Cuba): ${date}
 
 COMPRADOR
@@ -739,9 +743,13 @@ Dirección: ${address.value}
 PRODUCTOS POR CATEGORÍA
 ${lines}
 
-TOTAL: ${money(t)} USD
+SUBTOTAL DE PRODUCTOS: ${money(t)} USD
+GASTOS DE ENTREGA: ${delivery === 0 ? 'GRATIS' : money(delivery) + ' USD'}
+TOTAL A PAGAR: ${money(finalAmount)} USD
+
 Observaciones: ${notes.value}
 Confirmación: datos revisados por el comprador.`;
+
 
   const url = 'https://wa.me/5353204831?text=' +
     encodeURIComponent(msg);

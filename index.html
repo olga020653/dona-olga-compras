@@ -295,6 +295,38 @@ body > header {
   animation: fondoOlga 18s ease infinite;
 }
 
+body > header.welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+body > header.welcome-banner .welcome-text {
+  flex: 1 1 280px;
+}
+
+body > header.welcome-banner .welcome-image {
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+@media (max-width: 600px) {
+  body > header.welcome-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  body > header.welcome-banner .welcome-image {
+    width: 160px;
+  }
+}
+  
+
 body > header h1 {
   animation: entradaOlga 1.5s ease both,
              brilloOlga 3s ease-in-out infinite;
